@@ -72,6 +72,8 @@ async def test_gameweek_endpoint(gw_fixture, test_async_client):
             "recoveries",
             "clearances_blocks_interceptions",
             "played",
+            "can_auto_sub_in", 
+            "can_auto_sub_out"
         ]
 
         assert len(stats_keys.difference(set(stats_keys_prev))) == 0, (
