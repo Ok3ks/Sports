@@ -1,15 +1,17 @@
 import json
-import os
-from typing import List, Any
+from typing import Any
 import pandas as pd
 import pathlib
 import anyio
+from src.db.update_gameweek_score import update_db_gameweek_score
+from src.db.update_season_fixture import update_season_fixture
+from src.db.db import create_connection_engine
+from src.utils import get_curr_event
 from src.db.db import (
     get_player_name_map,
     get_player_position_map,
     get_player_team_map,
     get_season_stats,
-    get_teams_id,
     get_fixtures,
     SEASON
 )
@@ -99,6 +101,16 @@ def parse_stats(
     full_df: pd.DataFrame = pd.DataFrame(stats)
     full_df = full_df[full_df["gameweek"] == filter["gameweek"]]
 
+    full_df = full_df.drop_duplicates(['index', 'player_id', 'minutes', 'goals_scored', 'assists',
+       'clean_sheets', 'goals_conceded', 'own_goals', 'penalties_saved',
+       'penalties_missed', 'yellow_cards', 'red_cards', 'saves', 'bonus',
+       'bps', 'influence', 'creativity', 'threat', 'ict_index',
+       'clearances_blocks_interceptions', 'recoveries', 'tackles',
+       'defensive_contribution', 'starts', 'expected_goals',
+       'expected_assists', 'expected_goal_involvements',
+       'expected_goals_conceded', 'total_points', 'in_dreamteam', 'played',
+       'gameweek'])
+
     full_df["player_name"] = full_df["player_id"].map(lambda x: player_name_mapping[x])
     full_df["team"] = full_df["player_id"].map(lambda x: player_team_mapping[x])
     full_df["position"] = full_df["player_id"].map(lambda x: player_position_mapping[x])
@@ -161,16 +173,25 @@ async def main():
     )
 
     args = parser.parse_args()
+    engine = create_connection_engine()
 
     if args.fixture:
+        await update_season_fixture()  # update embedded database
         parse_fixture(to_dict=True, upload=args.upload)
+
+    if args.gameweek_id:
+        gameweek = args.gameweek_id
     else:
-        parse_stats(
-            filter={"gameweek": args.gameweek_id},
-            to_dict=True,
-            path=args.path,
-            upload=args.upload,
-        )
+        gameweek = await get_curr_event()
+        gameweek = gameweek[0]
+
+    await update_db_gameweek_score(engine, gameweek)
+    parse_stats(
+        filter={"gameweek": gameweek},
+        to_dict=True,
+        path=args.path,
+        upload=args.upload,
+    )
 
 
 if __name__ == "__main__":
