@@ -127,7 +127,7 @@ def parse_stats(
     if upload:
         from src.utils import bucket_client
 
-        bucket = bucket_client(bucket_name=SEASON)  # parameter
+        bucket = bucket_client(bucket_name=f"fplwrapped/{SEASON}")  # parameter
         blob = bucket.blob(filename)
         blob.upload_from_filename(output_path / filename)
 
