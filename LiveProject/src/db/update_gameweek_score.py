@@ -35,7 +35,7 @@ async def update_db_gameweek_score(conn, gw):
 
     columns = GameweekScore.__table__.columns.keys()
     columns.remove("index")
-    df = df[columns]
+    # df = df.loc[columns]
     # Write first, so we're assured table is always created
     df.to_sql(f"{SEASON}_Player_gameweek_score", conn, if_exists="append", method="multi")
 
