@@ -65,7 +65,7 @@ def parse_fixture(to_dict=True, upload=False, path: str = ""):
     fixture_df["awaywin"] = fixture_df["awaywin"].astype(int)
 
 
-    for gameweek in range(1, 38):
+    for gameweek in range(1, 39):
         temp_df = fixture_df[fixture_df["gameweek"] == gameweek]
         temp_df.fillna(0, inplace=True)
         if to_dict:
@@ -177,7 +177,7 @@ async def main():
 
     if args.fixture:
         await update_season_fixture()  # update embedded database
-        parse_fixture(to_dict=True, upload=args.upload)
+        parse_fixture(to_dict=True, upload=args.upload, path=args.path)
 
     if args.gameweek_id:
         gameweek = args.gameweek_id
